@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Elite Wrapz | Project Form</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        /* --- ELITE WRAPZ CHARCOAL THEME --- */
+        :root {
+            --primary: #222222; /* Jet Black */
+            --secondary: #444444; /* Charcoal */
+            --accent: #d32f2f; /* Red Accent */
+            --bg: #f2f2f2;
+            --card: #ffffff;
+            --border: #e0e0e0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: #333;
+            margin: 0;
+            padding: 15px;
+            padding-bottom: 80px; /* Space for scroll */
+        }
+
+        .container { max-width: 600px; margin: 0 auto; }
+
+        /* HEADERS */
+        h1 { 
+            color: var(--primary); 
+            font-size: 1.6rem; 
+            text-align: center; 
+            margin-bottom: 5px; 
+            text-transform: uppercase; 
+            letter-spacing: -0.5px; 
+            font-weight: 800;
+        }
+        .subtitle { 
+            text-align: center; 
+            color: #666; 
+            font-size: 0.85rem; 
+            margin-bottom: 25px; 
+        }
+
+        h2 {
+            font-size: 1.1rem; color: #444;
+            border-left: 5px solid var(--primary);
+            padding-left: 12px; margin-top: 25px; margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* CARD STYLE */
+        .card {
+            background: var(--card); border-radius: 10px;
+            padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 15px; border: 1px solid var(--border);
+        }
+
+        .form-row { margin-bottom: 15px; }
+        .form-row:last-child { margin-bottom: 0; }
+
+        label { 
+            display: block; 
+            font-weight: 700; 
+            font-size: 0.75rem; 
+            margin-bottom: 6px; 
+            color: #555; 
+            text-transform: uppercase; 
+        }
+        
+        /* INPUTS (16px prevents iOS zoom) */
+        input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], textarea, select {
+            width: 100%; padding: 14px;
+            border: 1px solid #ccc; border-radius: 8px;
+            font-size: 16px; background: #fafafa;
+            box-sizing: border-box; -webkit-appearance: none;
+            color: #222;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            background: #fff;
+            outline: none;
+        }
+
+        textarea { min-height: 80px; resize: vertical; }
+
+        /* DYNAMIC VINYL ROWS */
+        .vinyl-row { 
+            display: grid; 
+            grid-template-columns: 2fr 1fr; 
+            gap: 10px; 
+            margin-bottom: 10px; 
+        }
+        
+        .add-btn {
+            background: #eee; border: 1px dashed #999; color: #555;
+            width: 100%; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;
+            margin-top: 5px;
+        }
+        .add-btn:active { background: #ddd; }
+
+        /* CHECKBOX GRID */
+        .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .checkbox-item {
+            background: #f8f9fa; padding: 12px; border-radius: 8px;
+            border: 1px solid #eee; display: flex; align-items: center;
+        }
+        .checkbox-item input { 
+            width: 22px; height: 22px; margin-right: 12px; 
+            accent-color: var(--primary); 
+        }
+        .checkbox-item span { font-size: 0.85rem; font-weight: 600; }
+
+        /* SIGNATURE PADS */
+        .sig-pad {
+            border: 2px dashed #ccc; border-radius: 8px;
+            width: 100%; height: 160px; background: #fff;
+            touch-action: none; margin-bottom: 8px;
+        }
+        .clear-btn {
+            background: #eee; border: none; padding: 8px 16px;
+            border-radius: 4px; font-size: 0.8rem; color: #555; cursor: pointer;
+        }
+
+        /* MAIN ACTION BUTTON */
+        .generate-btn {
+            background-color: var(--primary); color: white;
+            width: 100%; padding: 18px; font-size: 1.1rem;
+            font-weight: bold; border: none; border-radius: 50px;
+            margin-top: 30px; cursor: pointer; text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .generate-btn:active { transform: scale(0.98); background: black; }
+
+        /* HIDDEN SECTIONS */
+        .hidden-section { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ddd; }
+        
+        hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Elite Wrapz</h1>
+    <p class="subtitle">Project Consultation & Confirmation</p>
+
+    <h2>1. Job & Client Info</h2>
+    <div class="card">
+        <div class="form-row"><label>Job Reference</label><input type="text" id="jobRef" placeholder="e.g. EW-25-001"></div>
+        <div class="form-row"><label>Start Date</label><input type="date" id="startDate"></div>
+        <div class="form-row"><label>Installer Name</label><input type="text" id="installer" value="Richard Yates"></div>
+        <hr>
+        <div class="form-row"><label>Client Name</label><input type="text" id="clientName"></div>
+        <div class="form-row"><label>Address / Postcode</label><input type="text" id="clientAddress"></div>
+        <div class="form-row"><label>Phone</label><input type="tel" id="clientPhone"></div>
+        <div class="form-row"><label>Email</label><input type="email" id="clientEmail"></div>
+    </div>
+
+    <h2>2. Wrap Specification</h2>
+    <div class="card">
+        <div class="form-row">
+            <label>Collection Type</label>
+            <select id="collectionType" style="font-weight:bold;">
+                <option value="Essential">Essential Collection</option>
+                <option value="Refined">Refined Collection</option>
+                <option value="Elite">Elite Collection</option>
+            </select>
+        </div>
+
+        <label style="margin-top:15px;">Vinyl Codes & Meters</label>
+        <div id="vinylList">
+            <div class="vinyl-row">
+                <input type="text" class="v-code" placeholder="Vinyl Code / Colour">
+                <input type="number" class="v-meters" placeholder="Meters">
+            </div>
+        </div>
+        <button class="add-btn" onclick="addVinylRow()">+ Add Another Vinyl</button>
+        
+        <div class="checkbox-grid">
+            <div class="checkbox-item"><input type="checkbox" id="sinkRemoval"><span>Sink Removal?</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="waterShutoff"><span>Water Shut-off Found?</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="photoEvidence"><span>Photos Taken?</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="repairsNeeded" onchange="toggleRepairs()"><span>Repairs Needed?</span></div>
+        </div>
+
+        <div id="repairBox" class="hidden-section">
+            <label style="color:var(--accent);">Repair Details</label>
+            <textarea id="repairDetails" placeholder="Describe repairs required (e.g. blown vinyl)..."></textarea>
+        </div>
+    </div>
+
+    <h2>3. Optional Extras</h2>
+    <div class="card">
+        <div class="checkbox-grid">
+            <div class="checkbox-item"><input type="checkbox" id="optHandle"><span>Handle Removal</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optEdge"><span>Edge Sealing</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optKick"><span>LED KickStrip</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optMag"><span>Magnetic Catches</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optReverse"><span>Reverse Door Wrap</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optBuffer"><span>Rubber Buffers</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optLatch"><span>Push-Open Latch</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optUpstand"><span>Upstands</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optExt"><span>Ext. Lead Install</span></div>
+            <div class="checkbox-item"><input type="checkbox" id="optMotion"><span>Motion Sensors</span></div>
+        </div>
+        <div class="form-row" style="margin-top:15px;">
+            <label>Other Extras</label>
+            <input type="text" id="optOther">
+        </div>
+    </div>
+
+    <h2>4. Quote & Logistics</h2>
+    <div class="card">
+        <div class="form-row"><label>Full Quote Total (£)</label><input type="number" id="fullQuote"></div>
+        <div class="form-row"><label>Deposit Amount (£)</label><input type="number" id="deposit"></div>
+        
+        <hr>
+        
+        <div class="checkbox-item" style="margin-bottom:10px;">
+            <input type="checkbox" id="hotelReq" onchange="toggleHotel()"><span>Hotel Stay Required?</span>
+        </div>
+        
+        <div id="hotelBox" class="hidden-section">
+            <div class="form-row"><label>Hotel Name/Address</label><input type="text" id="hotelAddr"></div>
+            <div class="form-row"><label>Cost (£)</label><input type="number" id="hotelCost"></div>
+        </div>
+
+        <div class="form-row"><label>Parking / Access Info</label><textarea id="accessInfo"></textarea></div>
+    </div>
+
+    <h2>5. Damage Inspection</h2>
+    <div class="card">
+        <label>Pre-Existing Damage Report</label>
+        <textarea id="damageReport" placeholder="List any scratched panels, blown vinyl, or water damage here..."></textarea>
+        
+        <div style="margin-top:15px;">
+            <label>Sample Codes Provided</label>
+            <input type="text" id="sampleCodes">
+        </div>
+    </div>
+
+    <h2>6. Sign Off</h2>
+    <div class="card">
+        <p style="font-size:0.8rem; color:#555; line-height:1.4; background:#f4f4f4; padding:12px; border-radius:6px; border:1px solid #eee;">
+            <strong>Disclaimer:</strong> I (the client) acknowledge the existing damages and surface conditions noted above. I understand that Elite Wrapz is not liable for pre-existing defects, nor for any issues that arise from hidden damage or unstable surfaces once wrapping commences.
+        </p>
+
+        <label style="margin-top:20px;">Installer Signature (You)</label>
+        <canvas id="sigInstaller" class="sig-pad"></canvas>
+        <button class="clear-btn" onclick="clearSig('sigInstaller')">Clear</button>
+
+        <label style="margin-top:20px;">Client Signature</label>
+        <canvas id="sigClient" class="sig-pad"></canvas>
+        <button class="clear-btn" onclick="clearSig('sigClient')">Clear</button>
+        
+        <div class="form-row" style="margin-top:15px;">
+            <label>Date Signed</label>
+            <input type="date" id="signDate">
+        </div>
+    </div>
+
+    <button class="generate-btn" onclick="generatePDF()">Create Project PDF</button>
+
+</div>
+
+<script>
+    // --- 1. SETUP DEFAULTS ---
+    document.getElementById('signDate').valueAsDate = new Date();
+    document.getElementById('startDate').valueAsDate = new Date();
+
+    // --- 2. DYNAMIC VINYL ROWS ---
+    function addVinylRow() {
+        const div = document.createElement('div');
+        div.className = 'vinyl-row';
+        div.innerHTML = `
+            <input type="text" class="v-code" placeholder="Vinyl Code / Colour">
+            <input type="number" class="v-meters" placeholder="Meters">
+        `;
+        document.getElementById('vinylList').appendChild(div);
+    }
+
+    // --- 3. TOGGLE VISIBILITY ---
+    function toggleRepairs() {
+        const box = document.getElementById('repairBox');
+        box.style.display = document.getElementById('repairsNeeded').checked ? 'block' : 'none';
+    }
+
+    function toggleHotel() {
+        const box = document.getElementById('hotelBox');
+        box.style.display = document.getElementById('hotelReq').checked ? 'block' : 'none';
+    }
+
+    // --- 4. SIGNATURE PADS ---
+    const setupPad = (id) => {
+        const canvas = document.getElementById(id);
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        const resize = () => {
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            ctx.scale(ratio, ratio);
+        };
+        resize();
+
+        const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        };
+
+        const start = (e) => { isDrawing = true; ctx.beginPath(); const {x,y} = getPos(e); ctx.moveTo(x,y); };
+        const move = (e) => { 
+            if(!isDrawing) return; 
+            e.preventDefault(); 
+            const {x,y} = getPos(e); 
+            ctx.lineTo(x,y); 
+            ctx.lineWidth = 2;
+            ctx.stroke(); 
+        };
+        const end = () => { isDrawing = false; };
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('mouseup', end);
+        canvas.addEventListener('touchstart', start, {passive: false});
+        canvas.addEventListener('touchmove', move, {passive: false});
+        canvas.addEventListener('touchend', end);
+    };
+
+    setupPad('sigInstaller');
+    setupPad('sigClient');
+
+    function clearSig(id) {
+        const c = document.getElementById(id);
+        c.getContext('2d').clearRect(0,0,c.width,c.height);
+    }
+
+    // --- 5. PDF GENERATION ---
+    async function generatePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        const primary = [34, 34, 34]; // Charcoal
+        const accent = [200, 200, 200]; // Light Grey
+
+        // --- HEADER ---
+        doc.setFontSize(22); doc.setTextColor(...primary); doc.setFont(undefined, 'bold');
+        doc.text("ELITE WRAPZ", 14, 20);
+        doc.setFontSize(10); doc.setTextColor(100);
+        doc.text("PROJECT CONSULTATION & CONFIRMATION", 14, 26);
+        doc.setFontSize(9); doc.setTextColor(0); doc.setFont(undefined, 'normal');
+        doc.text("contact@elitewrapz.uk | 07424 088434", 14, 32);
+
+        // --- 1. JOB & CLIENT ---
+        const jobRef = document.getElementById('jobRef').value || 'N/A';
+        const clientName = document.getElementById('clientName').value || 'N/A';
+        
+        doc.autoTable({
+            startY: 40,
+            head: [['JOB INFO', 'CLIENT INFO']],
+            body: [[
+                `Ref: ${jobRef}\nStart: ${document.getElementById('startDate').value}\nInstaller: ${document.getElementById('installer').value}`,
+                `Name: ${clientName}\nPhone: ${document.getElementById('clientPhone').value}\nAddr: ${document.getElementById('clientAddress').value}`
+            ]],
+            theme: 'grid',
+            headStyles: { fillColor: primary, textColor: 255, fontStyle: 'bold' },
+            styles: { cellPadding: 4 }
+        });
+
+        // --- 2. GATHER VINYLS ---
+        let vinylStr = "";
+        const vinylRows = document.querySelectorAll('.vinyl-row');
+        vinylRows.forEach(row => {
+            const code = row.querySelector('.v-code').value;
+            const meters = row.querySelector('.v-meters').value;
+            if(code) {
+                vinylStr += `• ${code} (${meters}m)\n`;
+            }
+        });
+        if(!vinylStr) vinylStr = "None specified";
+
+        // --- 3. WRAP DETAILS ---
+        const getCheck = (id) => document.getElementById(id).checked ? "YES" : "NO";
+        const repairTxt = document.getElementById('repairsNeeded').checked ? document.getElementById('repairDetails').value : "None";
+
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 10,
+            head: [['WRAP SPECIFICATION', 'SITE CHECKS']],
+            body: [[
+                `Collection: ${document.getElementById('collectionType').value}\n\nVinyl Required:\n${vinylStr}`,
+                `Sink Removal: ${getCheck('sinkRemoval')}\nWater Shut-off: ${getCheck('waterShutoff')}\nPhotos Taken: ${getCheck('photoEvidence')}`
+            ]],
+            theme: 'grid',
+            headStyles: { fillColor: [80,80,80] }
+        });
+
+        // --- 4. EXTRAS ---
+        let extras = [];
+        if(document.getElementById('optHandle').checked) extras.push("Handle Removal");
+        if(document.getElementById('optEdge').checked) extras.push("Edge Sealing");
+        if(document.getElementById('optKick').checked) extras.push("LED KickStrip");
+        if(document.getElementById('optMag').checked) extras.push("Magnetic Catches");
+        if(document.getElementById('optReverse').checked) extras.push("Reverse Door Wrap");
+        if(document.getElementById('optBuffer').checked) extras.push("Rubber Buffers");
+        if(document.getElementById('optLatch').checked) extras.push("Push-Open Latch");
+        if(document.getElementById('optUpstand').checked) extras.push("Upstands");
+        
+        const otherExt = document.getElementById('optOther').value;
+        if(otherExt) extras.push(`Other: ${otherExt}`);
+        
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 10,
+            head: [['SELECTED EXTRAS', 'REPAIR NOTES']],
+            body: [[
+                extras.length > 0 ? extras.join(", ") : "None Selected",
+                repairTxt
+            ]],
+            theme: 'grid',
+            headStyles: { fillColor: [80,80,80] }
+        });
+
+        // --- 5. FINANCIALS (UPDATED) ---
+        // Just showing the raw numbers, no calculation
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 10,
+            head: [['QUOTE SUMMARY', 'LOGISTICS']],
+            body: [[
+                `Full Quote Total: £${document.getElementById('fullQuote').value}\n\nDeposit Amount: £${document.getElementById('deposit').value}`,
+                `Hotel: ${getCheck('hotelReq')}\nParking/Access: ${document.getElementById('accessInfo').value}`
+            ]],
+            theme: 'grid',
+            headStyles: { fillColor: primary }
+        });
+
+        // --- 6. DAMAGE ---
+        doc.setFontSize(10); doc.setFont(undefined, 'bold');
+        doc.text("DAMAGE INSPECTION / PRE-EXISTING CONDITIONS", 14, doc.lastAutoTable.finalY + 15);
+        doc.setFontSize(9); doc.setFont(undefined, 'normal');
+        
+        const dmgText = document.getElementById('damageReport').value || "No damage noted.";
+        const splitDmg = doc.splitTextToSize(dmgText, 180);
+        doc.rect(14, doc.lastAutoTable.finalY + 18, 182, (splitDmg.length*5)+10);
+        doc.text(splitDmg, 17, doc.lastAutoTable.finalY + 24);
+
+        // --- 7. SIGN OFF ---
+        let finalY = doc.lastAutoTable.finalY + (splitDmg.length*5) + 35;
+        if (finalY > 220) { doc.addPage(); finalY = 20; }
+
+        doc.setFontSize(8); doc.setTextColor(80);
+        const disclaimer = "DISCLAIMER: I (the client) acknowledge the existing damages and surface conditions noted above. I understand that Elite Wrapz is not liable for pre-existing defects, nor for any issues that arise from hidden damage or unstable surfaces once wrapping commences.";
+        doc.text(doc.splitTextToSize(disclaimer, 180), 14, finalY);
+
+        // Signatures
+        const instData = document.getElementById('sigInstaller').toDataURL('image/png');
+        const cliData = document.getElementById('sigClient').toDataURL('image/png');
+        
+        finalY += 15;
+        doc.addImage(instData, 'PNG', 14, finalY, 50, 25);
+        doc.addImage(cliData, 'PNG', 110, finalY, 50, 25);
+        
+        doc.setFontSize(10); doc.setTextColor(0);
+        doc.line(14, finalY + 25, 64, finalY + 25);
+        doc.text("Installer Signature", 14, finalY + 30);
+        
+        doc.line(110, finalY + 25, 160, finalY + 25);
+        doc.text("Client Signature", 110, finalY + 30);
+
+        doc.text(`Date: ${document.getElementById('signDate').value}`, 110, finalY + 38);
+
+        doc.save(`Project_Form_${jobRef}.pdf`);
+    }
+</script>
+
+</body>
+</html>
