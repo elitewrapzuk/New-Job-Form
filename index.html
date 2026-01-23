@@ -117,17 +117,6 @@
         }
         .checkbox-item span { font-size: 0.85rem; font-weight: 600; }
 
-        /* SIGNATURE PADS */
-        .sig-pad {
-            border: 2px dashed #ccc; border-radius: 8px;
-            width: 100%; height: 160px; background: #fff;
-            touch-action: none; margin-bottom: 8px;
-        }
-        .clear-btn {
-            background: #eee; border: none; padding: 8px 16px;
-            border-radius: 4px; font-size: 0.8rem; color: #555; cursor: pointer;
-        }
-
         /* MAIN ACTION BUTTON */
         .generate-btn {
             background-color: var(--primary); color: white;
@@ -251,14 +240,6 @@
             <strong>Disclaimer:</strong> I (the client) acknowledge the existing damages and surface conditions noted above. I understand that Elite Wrapz is not liable for pre-existing defects, nor for any issues that arise from hidden damage or unstable surfaces once wrapping commences.
         </p>
 
-        <label style="margin-top:20px;">Installer Signature (You)</label>
-        <canvas id="sigInstaller" class="sig-pad"></canvas>
-        <button class="clear-btn" onclick="clearSig('sigInstaller')">Clear</button>
-
-        <label style="margin-top:20px;">Client Signature</label>
-        <canvas id="sigClient" class="sig-pad"></canvas>
-        <button class="clear-btn" onclick="clearSig('sigClient')">Clear</button>
-        
         <div class="form-row" style="margin-top:15px;">
             <label>Date Signed</label>
             <input type="date" id="signDate">
@@ -296,55 +277,7 @@
         box.style.display = document.getElementById('hotelReq').checked ? 'block' : 'none';
     }
 
-    // --- 4. SIGNATURE PADS ---
-    const setupPad = (id) => {
-        const canvas = document.getElementById(id);
-        const ctx = canvas.getContext('2d');
-        let isDrawing = false;
-
-        const resize = () => {
-            const ratio = Math.max(window.devicePixelRatio || 1, 1);
-            canvas.width = canvas.offsetWidth * ratio;
-            canvas.height = canvas.offsetHeight * ratio;
-            ctx.scale(ratio, ratio);
-        };
-        resize();
-
-        const getPos = (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return { x: clientX - rect.left, y: clientY - rect.top };
-        };
-
-        const start = (e) => { isDrawing = true; ctx.beginPath(); const {x,y} = getPos(e); ctx.moveTo(x,y); };
-        const move = (e) => { 
-            if(!isDrawing) return; 
-            e.preventDefault(); 
-            const {x,y} = getPos(e); 
-            ctx.lineTo(x,y); 
-            ctx.lineWidth = 2;
-            ctx.stroke(); 
-        };
-        const end = () => { isDrawing = false; };
-
-        canvas.addEventListener('mousedown', start);
-        canvas.addEventListener('mousemove', move);
-        canvas.addEventListener('mouseup', end);
-        canvas.addEventListener('touchstart', start, {passive: false});
-        canvas.addEventListener('touchmove', move, {passive: false});
-        canvas.addEventListener('touchend', end);
-    };
-
-    setupPad('sigInstaller');
-    setupPad('sigClient');
-
-    function clearSig(id) {
-        const c = document.getElementById(id);
-        c.getContext('2d').clearRect(0,0,c.width,c.height);
-    }
-
-    // --- 5. PDF GENERATION ---
+    // --- 4. PDF GENERATION ---
     async function generatePDF() {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
@@ -451,7 +384,7 @@
         doc.rect(14, doc.lastAutoTable.finalY + 18, 182, (splitDmg.length*5)+10);
         doc.text(splitDmg, 17, doc.lastAutoTable.finalY + 24);
 
-        // --- 7. SIGN OFF ---
+        // --- 7. DISCLAIMER ---
         let finalY = doc.lastAutoTable.finalY + (splitDmg.length*5) + 35;
         if (finalY > 220) { doc.addPage(); finalY = 20; }
 
@@ -459,22 +392,31 @@
         const disclaimer = "DISCLAIMER: I (the client) acknowledge the existing damages and surface conditions noted above. I understand that Elite Wrapz is not liable for pre-existing defects, nor for any issues that arise from hidden damage or unstable surfaces once wrapping commences.";
         doc.text(doc.splitTextToSize(disclaimer, 180), 14, finalY);
 
-        // Signatures
-        const instData = document.getElementById('sigInstaller').toDataURL('image/png');
-        const cliData = document.getElementById('sigClient').toDataURL('image/png');
-        
-        finalY += 15;
-        doc.addImage(instData, 'PNG', 14, finalY, 50, 25);
-        doc.addImage(cliData, 'PNG', 110, finalY, 50, 25);
-        
+        // Date
+        finalY += 20;
         doc.setFontSize(10); doc.setTextColor(0);
-        doc.line(14, finalY + 25, 64, finalY + 25);
-        doc.text("Installer Signature", 14, finalY + 30);
-        
-        doc.line(110, finalY + 25, 160, finalY + 25);
-        doc.text("Client Signature", 110, finalY + 30);
+        doc.text(`Date: ${document.getElementById('signDate').value}`, 14, finalY);
 
-        doc.text(`Date: ${document.getElementById('signDate').value}`, 110, finalY + 38);
+        // --- 8. LARGE JOB REFERENCE AT BOTTOM ---
+        // Check if we need a new page or if we can fit it
+        finalY += 25;
+        if (finalY > 240) { 
+            doc.addPage(); 
+            finalY = 20; 
+        }
+
+        // Add the large centered job reference number
+        doc.setFontSize(48); // Large font size
+        doc.setTextColor(40, 40, 40); // Dark grey/black
+        doc.setFont(undefined, 'bold');
+        
+        // Center the text - A4 page width is 210mm, with margins we use 182mm content width
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const text = jobRef;
+        const textWidth = doc.getTextWidth(text);
+        const xPosition = (pageWidth - textWidth) / 2;
+        
+        doc.text(text, xPosition, finalY);
 
         doc.save(`Project_Form_${jobRef}.pdf`);
     }
