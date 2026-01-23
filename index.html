@@ -223,12 +223,6 @@
         <div class="form-row"><label>Parking / Access Info</label><textarea id="accessInfo"></textarea></div>
     </div>
 
-    <h2>5. Damage Inspection / Repairs Required</h2>
-    <div class="card">
-        <label>Damage Inspection & Repair Notes</label>
-        <textarea id="damageReport" placeholder="List any scratched panels, blown vinyl, water damage, or repairs required..."></textarea>
-    </div>
-
     <button class="generate-btn" onclick="generatePDF()">Create Project PDF</button>
 
 </div>
@@ -357,26 +351,32 @@
             styles: { fontSize: 7, cellPadding: 2 }
         });
 
-        // --- 6. DAMAGE / REPAIRS / REPAIRS ---
+        // --- 6. REPAIRS BOX ---
+        // Get repair notes from the repair details field
+        const repairsText = document.getElementById('repairsNeeded').checked ? document.getElementById('repairDetails').value : "None required.";
+        
         doc.setFontSize(8); doc.setFont(undefined, 'bold');
-        doc.text("DAMAGE INSPECTION / REPAIRS REQUIRED", 14, doc.lastAutoTable.finalY + 8);
+        doc.text("REPAIRS REQUIRED", 14, doc.lastAutoTable.finalY + 8);
         doc.setFontSize(7); doc.setFont(undefined, 'normal');
         
-        const dmgText = document.getElementById('damageReport').value || "None noted.";
-        const splitDmg = doc.splitTextToSize(dmgText, 180);
-        const boxHeight = Math.min((splitDmg.length*3.5)+6, 40);
-        doc.rect(14, doc.lastAutoTable.finalY + 11, 182, boxHeight);
-        doc.text(splitDmg, 17, doc.lastAutoTable.finalY + 16);
+        const splitRepairs = doc.splitTextToSize(repairsText, 180);
+        const repairsBoxHeight = Math.min((splitRepairs.length*3.5)+6, 30);
+        doc.rect(14, doc.lastAutoTable.finalY + 11, 182, repairsBoxHeight);
+        doc.text(splitRepairs, 17, doc.lastAutoTable.finalY + 16);
 
         // --- 7. LARGE JOB REFERENCE AT BOTTOM ---
-        let finalY = doc.lastAutoTable.finalY + boxHeight + 20;
+        // Position at bottom of page with small gap (similar to top)
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const bottomMargin = 15; // Small gap from bottom
+        const jobRefFontSize = 56;
+        const finalY = pageHeight - bottomMargin;
 
         // Add the large centered job reference number
-        doc.setFontSize(42); // Large font size
+        doc.setFontSize(jobRefFontSize);
         doc.setTextColor(40, 40, 40); // Dark grey/black
         doc.setFont(undefined, 'bold');
         
-        // Center the text - A4 page width is 210mm, with margins we use 182mm content width
+        // Center the text
         const pageWidth = doc.internal.pageSize.getWidth();
         const text = jobRef;
         const textWidth = doc.getTextWidth(text);
