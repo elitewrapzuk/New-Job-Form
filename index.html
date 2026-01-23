@@ -223,27 +223,10 @@
         <div class="form-row"><label>Parking / Access Info</label><textarea id="accessInfo"></textarea></div>
     </div>
 
-    <h2>5. Damage Inspection</h2>
+    <h2>5. Damage Inspection / Repairs Required</h2>
     <div class="card">
-        <label>Pre-Existing Damage Report</label>
-        <textarea id="damageReport" placeholder="List any scratched panels, blown vinyl, or water damage here..."></textarea>
-        
-        <div style="margin-top:15px;">
-            <label>Sample Codes Provided</label>
-            <input type="text" id="sampleCodes">
-        </div>
-    </div>
-
-    <h2>6. Sign Off</h2>
-    <div class="card">
-        <p style="font-size:0.8rem; color:#555; line-height:1.4; background:#f4f4f4; padding:12px; border-radius:6px; border:1px solid #eee;">
-            <strong>Disclaimer:</strong> I (the client) acknowledge the existing damages and surface conditions noted above. I understand that Elite Wrapz is not liable for pre-existing defects, nor for any issues that arise from hidden damage or unstable surfaces once wrapping commences.
-        </p>
-
-        <div class="form-row" style="margin-top:15px;">
-            <label>Date Signed</label>
-            <input type="date" id="signDate">
-        </div>
+        <label>Damage Inspection & Repair Notes</label>
+        <textarea id="damageReport" placeholder="List any scratched panels, blown vinyl, water damage, or repairs required..."></textarea>
     </div>
 
     <button class="generate-btn" onclick="generatePDF()">Create Project PDF</button>
@@ -286,27 +269,25 @@
         const accent = [200, 200, 200]; // Light Grey
 
         // --- HEADER ---
-        doc.setFontSize(22); doc.setTextColor(...primary); doc.setFont(undefined, 'bold');
-        doc.text("ELITE WRAPZ", 14, 20);
-        doc.setFontSize(10); doc.setTextColor(100);
-        doc.text("PROJECT CONSULTATION & CONFIRMATION", 14, 26);
-        doc.setFontSize(9); doc.setTextColor(0); doc.setFont(undefined, 'normal');
-        doc.text("contact@elitewrapz.uk | 07424 088434", 14, 32);
+        doc.setFontSize(18); doc.setTextColor(...primary); doc.setFont(undefined, 'bold');
+        doc.text("ELITE WRAPZ", 14, 15);
+        doc.setFontSize(9); doc.setTextColor(100);
+        doc.text("PROJECT CONSULTATION & CONFIRMATION", 14, 21);
 
         // --- 1. JOB & CLIENT ---
         const jobRef = document.getElementById('jobRef').value || 'N/A';
         const clientName = document.getElementById('clientName').value || 'N/A';
         
         doc.autoTable({
-            startY: 40,
+            startY: 28,
             head: [['JOB INFO', 'CLIENT INFO']],
             body: [[
                 `Ref: ${jobRef}\nStart: ${document.getElementById('startDate').value}\nInstaller: ${document.getElementById('installer').value}`,
                 `Name: ${clientName}\nPhone: ${document.getElementById('clientPhone').value}\nAddr: ${document.getElementById('clientAddress').value}`
             ]],
             theme: 'grid',
-            headStyles: { fillColor: primary, textColor: 255, fontStyle: 'bold' },
-            styles: { cellPadding: 4 }
+            headStyles: { fillColor: primary, textColor: 255, fontStyle: 'bold', fontSize: 8 },
+            styles: { cellPadding: 2, fontSize: 7 }
         });
 
         // --- 2. GATHER VINYLS ---
@@ -326,14 +307,15 @@
         const repairTxt = document.getElementById('repairsNeeded').checked ? document.getElementById('repairDetails').value : "None";
 
         doc.autoTable({
-            startY: doc.lastAutoTable.finalY + 10,
+            startY: doc.lastAutoTable.finalY + 5,
             head: [['WRAP SPECIFICATION', 'SITE CHECKS']],
             body: [[
                 `Collection: ${document.getElementById('collectionType').value}\n\nVinyl Required:\n${vinylStr}`,
                 `Sink Removal: ${getCheck('sinkRemoval')}\nWater Shut-off: ${getCheck('waterShutoff')}\nPhotos Taken: ${getCheck('photoEvidence')}`
             ]],
             theme: 'grid',
-            headStyles: { fillColor: [80,80,80] }
+            headStyles: { fillColor: [80,80,80], fontSize: 8 },
+            styles: { fontSize: 7, cellPadding: 2 }
         });
 
         // --- 4. EXTRAS ---
@@ -350,63 +332,47 @@
         const otherExt = document.getElementById('optOther').value;
         if(otherExt) extras.push(`Other: ${otherExt}`);
         
+        const extrasStr = extras.length > 0 ? extras.join(", ") : "None Selected";
+        
         doc.autoTable({
-            startY: doc.lastAutoTable.finalY + 10,
-            head: [['SELECTED EXTRAS', 'REPAIR NOTES']],
-            body: [[
-                extras.length > 0 ? extras.join(", ") : "None Selected",
-                repairTxt
-            ]],
+            startY: doc.lastAutoTable.finalY + 5,
+            head: [['SELECTED EXTRAS']],
+            body: [[extrasStr]],
             theme: 'grid',
-            headStyles: { fillColor: [80,80,80] }
+            headStyles: { fillColor: [80,80,80], fontSize: 8 },
+            styles: { fontSize: 7, cellPadding: 2 }
         });
 
         // --- 5. FINANCIALS (UPDATED) ---
         // Just showing the raw numbers, no calculation
         doc.autoTable({
-            startY: doc.lastAutoTable.finalY + 10,
+            startY: doc.lastAutoTable.finalY + 5,
             head: [['QUOTE SUMMARY', 'LOGISTICS']],
             body: [[
-                `Full Quote Total: £${document.getElementById('fullQuote').value}\n\nDeposit Amount: £${document.getElementById('deposit').value}`,
+                `Full Quote Total: £${document.getElementById('fullQuote').value}\nDeposit: £${document.getElementById('deposit').value}`,
                 `Hotel: ${getCheck('hotelReq')}\nParking/Access: ${document.getElementById('accessInfo').value}`
             ]],
             theme: 'grid',
-            headStyles: { fillColor: primary }
+            headStyles: { fillColor: primary, fontSize: 8 },
+            styles: { fontSize: 7, cellPadding: 2 }
         });
 
-        // --- 6. DAMAGE ---
-        doc.setFontSize(10); doc.setFont(undefined, 'bold');
-        doc.text("DAMAGE INSPECTION / PRE-EXISTING CONDITIONS", 14, doc.lastAutoTable.finalY + 15);
-        doc.setFontSize(9); doc.setFont(undefined, 'normal');
+        // --- 6. DAMAGE / REPAIRS / REPAIRS ---
+        doc.setFontSize(8); doc.setFont(undefined, 'bold');
+        doc.text("DAMAGE INSPECTION / REPAIRS REQUIRED", 14, doc.lastAutoTable.finalY + 8);
+        doc.setFontSize(7); doc.setFont(undefined, 'normal');
         
-        const dmgText = document.getElementById('damageReport').value || "No damage noted.";
+        const dmgText = document.getElementById('damageReport').value || "None noted.";
         const splitDmg = doc.splitTextToSize(dmgText, 180);
-        doc.rect(14, doc.lastAutoTable.finalY + 18, 182, (splitDmg.length*5)+10);
-        doc.text(splitDmg, 17, doc.lastAutoTable.finalY + 24);
+        const boxHeight = Math.min((splitDmg.length*3.5)+6, 40);
+        doc.rect(14, doc.lastAutoTable.finalY + 11, 182, boxHeight);
+        doc.text(splitDmg, 17, doc.lastAutoTable.finalY + 16);
 
-        // --- 7. DISCLAIMER ---
-        let finalY = doc.lastAutoTable.finalY + (splitDmg.length*5) + 35;
-        if (finalY > 220) { doc.addPage(); finalY = 20; }
-
-        doc.setFontSize(8); doc.setTextColor(80);
-        const disclaimer = "DISCLAIMER: I (the client) acknowledge the existing damages and surface conditions noted above. I understand that Elite Wrapz is not liable for pre-existing defects, nor for any issues that arise from hidden damage or unstable surfaces once wrapping commences.";
-        doc.text(doc.splitTextToSize(disclaimer, 180), 14, finalY);
-
-        // Date
-        finalY += 20;
-        doc.setFontSize(10); doc.setTextColor(0);
-        doc.text(`Date: ${document.getElementById('signDate').value}`, 14, finalY);
-
-        // --- 8. LARGE JOB REFERENCE AT BOTTOM ---
-        // Check if we need a new page or if we can fit it
-        finalY += 25;
-        if (finalY > 240) { 
-            doc.addPage(); 
-            finalY = 20; 
-        }
+        // --- 7. LARGE JOB REFERENCE AT BOTTOM ---
+        let finalY = doc.lastAutoTable.finalY + boxHeight + 20;
 
         // Add the large centered job reference number
-        doc.setFontSize(48); // Large font size
+        doc.setFontSize(42); // Large font size
         doc.setTextColor(40, 40, 40); // Dark grey/black
         doc.setFont(undefined, 'bold');
         
