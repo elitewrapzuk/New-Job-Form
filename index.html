@@ -263,20 +263,21 @@
         const accent = [200, 200, 200]; // Light Grey
 
         // --- HEADER ---
+        const jobRef = document.getElementById('jobRef').value || 'N/A';
+        
         doc.setFontSize(18); doc.setTextColor(...primary); doc.setFont(undefined, 'bold');
-        doc.text("ELITE WRAPZ", 14, 15);
+        doc.text(jobRef, 14, 15);
         doc.setFontSize(9); doc.setTextColor(100);
-        doc.text("PROJECT CONSULTATION & CONFIRMATION", 14, 21);
+        doc.text("PROJECT DETAILS", 14, 21);
 
         // --- 1. JOB & CLIENT ---
-        const jobRef = document.getElementById('jobRef').value || 'N/A';
         const clientName = document.getElementById('clientName').value || 'N/A';
         
         doc.autoTable({
             startY: 28,
             head: [['JOB INFO', 'CLIENT INFO']],
             body: [[
-                `Ref: ${jobRef}\nStart: ${document.getElementById('startDate').value}\nInstaller: ${document.getElementById('installer').value}`,
+                `Start: ${document.getElementById('startDate').value}\nInstaller: ${document.getElementById('installer').value}`,
                 `Name: ${clientName}\nPhone: ${document.getElementById('clientPhone').value}\nAddr: ${document.getElementById('clientAddress').value}`
             ]],
             theme: 'grid',
