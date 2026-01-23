@@ -281,8 +281,8 @@
                 `Name: ${clientName}\nPhone: ${document.getElementById('clientPhone').value}\nAddr: ${document.getElementById('clientAddress').value}`
             ]],
             theme: 'grid',
-            headStyles: { fillColor: primary, textColor: 255, fontStyle: 'bold', fontSize: 8 },
-            styles: { cellPadding: 2, fontSize: 7 }
+            headStyles: { fillColor: primary, textColor: 255, fontStyle: 'bold', fontSize: 9 },
+            styles: { cellPadding: 2, fontSize: 8 }
         });
 
         // --- 2. GATHER VINYLS ---
@@ -309,8 +309,8 @@
                 `Sink Removal: ${getCheck('sinkRemoval')}\nWater Shut-off: ${getCheck('waterShutoff')}\nPhotos Taken: ${getCheck('photoEvidence')}`
             ]],
             theme: 'grid',
-            headStyles: { fillColor: [80,80,80], fontSize: 8 },
-            styles: { fontSize: 7, cellPadding: 2 }
+            headStyles: { fillColor: [80,80,80], fontSize: 9 },
+            styles: { fontSize: 8, cellPadding: 2 }
         });
 
         // --- 4. EXTRAS ---
@@ -334,8 +334,8 @@
             head: [['SELECTED EXTRAS']],
             body: [[extrasStr]],
             theme: 'grid',
-            headStyles: { fillColor: [80,80,80], fontSize: 8 },
-            styles: { fontSize: 7, cellPadding: 2 }
+            headStyles: { fillColor: [80,80,80], fontSize: 9 },
+            styles: { fontSize: 8, cellPadding: 2 }
         });
 
         // --- 5. FINANCIALS (UPDATED) ---
@@ -348,17 +348,17 @@
                 `Hotel: ${getCheck('hotelReq')}\nParking/Access: ${document.getElementById('accessInfo').value}`
             ]],
             theme: 'grid',
-            headStyles: { fillColor: primary, fontSize: 8 },
-            styles: { fontSize: 7, cellPadding: 2 }
+            headStyles: { fillColor: primary, fontSize: 9 },
+            styles: { fontSize: 8, cellPadding: 2 }
         });
 
         // --- 6. REPAIRS BOX ---
         // Get repair notes from the repair details field
         const repairsText = document.getElementById('repairsNeeded').checked ? document.getElementById('repairDetails').value : "None required.";
         
-        doc.setFontSize(8); doc.setFont(undefined, 'bold');
+        doc.setFontSize(9); doc.setFont(undefined, 'bold');
         doc.text("REPAIRS REQUIRED", 14, doc.lastAutoTable.finalY + 8);
-        doc.setFontSize(7); doc.setFont(undefined, 'normal');
+        doc.setFontSize(8); doc.setFont(undefined, 'normal');
         
         const splitRepairs = doc.splitTextToSize(repairsText, 180);
         const repairsBoxHeight = Math.min((splitRepairs.length*3.5)+6, 30);
@@ -368,7 +368,7 @@
         // --- 7. LARGE JOB REFERENCE AT BOTTOM ---
         // Position at bottom of page with small gap (similar to top)
         const pageHeight = doc.internal.pageSize.getHeight();
-        const bottomMargin = 15; // Small gap from bottom
+        const bottomMargin = 22; // Small gap from bottom
         const jobRefFontSize = 56;
         const finalY = pageHeight - bottomMargin;
 
